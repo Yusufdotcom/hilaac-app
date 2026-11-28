@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import {
   readStoredAdminTheme,
   systemPrefersDark,
+  writeAdminThemeCookie,
   writeStoredAdminTheme,
   type AdminTheme,
 } from "@/lib/admin/appearance";
@@ -17,8 +18,15 @@ type AdminAppearanceContextValue = {
 
 const AdminAppearanceContext = createContext<AdminAppearanceContextValue | null>(null);
 
-export function AdminAppearanceProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<AdminTheme>("light");
+export function AdminAppearanceProvider({
+  children,
+  initialTheme = null,
+}: {
+  children: React.ReactNode;
+  /** From the theme cookie on the server, so SSR paints the right theme (no light flash). */
+  initialTheme?: AdminTheme | null;
+}) {
+  const [theme, setThemeState] = useState<AdminTheme>(initialTheme ?? "light");
   const { setTheme: setNextTheme } = useTheme();
 
   useEffect(() => {
@@ -29,6 +37,7 @@ export function AdminAppearanceProvider({ children }: { children: React.ReactNod
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-admin-theme", theme);
+    writeAdminThemeCookie(theme);
     // Keep Tailwind `dark:` + next-themes in sync (alerts, dialogs portaled to body).
     root.classList.toggle("dark", theme === "dark");
     setNextTheme(theme);

@@ -18,6 +18,7 @@ import { canUseFeature } from "@/lib/billing/tier-capabilities";
 import { cn, configureCurrencyDisplay } from "@/lib/utils";
 import type { OwnerBranch } from "@/lib/admin/owner-branches";
 import type { UserRole } from "@/types/database";
+import type { AdminTheme } from "@/lib/admin/appearance";
 
 function AdminShellChrome({
   children,
@@ -184,6 +185,7 @@ export function AdminLayoutShell({
   currency = "USD",
   currencyRate = 1,
   activeSeason = null,
+  initialTheme = null,
 }: {
   children: React.ReactNode;
   restaurantName: string;
@@ -203,10 +205,12 @@ export function AdminLayoutShell({
   currency?: string;
   currencyRate?: number;
   activeSeason?: "ramadan" | "eid" | null;
+  /** Admin theme from the cookie, read on the server — avoids a light flash in dark mode. */
+  initialTheme?: AdminTheme | null;
 }) {
   return (
     <AdminBrandProvider brandColor={brandColor}>
-      <AdminAppearanceProvider>
+      <AdminAppearanceProvider initialTheme={initialTheme}>
         <StaffIdleGuardian role={userRole} />
         <AdminShellChrome
           restaurantName={restaurantName}
