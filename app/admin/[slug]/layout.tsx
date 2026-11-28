@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AdminLayoutShell } from "@/components/admin/admin-layout-shell";
@@ -6,6 +7,7 @@ import { getAdminSlugRedirect } from "@/lib/admin/resolve-user-restaurant";
 import { getOwnerBranches } from "@/lib/admin/owner-branches";
 import { PENDING_CASHIER_CONFIRMATION } from "@/lib/payments/constants";
 import { fetchRestaurantAlerts } from "@/lib/alerts/fetch-alerts";
+import { ADMIN_THEME_COOKIE, parseAdminThemeCookie } from "@/lib/admin/appearance";
 
 export const dynamic = "force-dynamic";
 
@@ -82,6 +84,7 @@ export default async function AdminLayout({
             : 571
           : 1
       }
+      initialTheme={parseAdminThemeCookie(cookies().get(ADMIN_THEME_COOKIE)?.value)}
       activeSeason={
         restaurant.active_season === "ramadan" || restaurant.active_season === "eid"
           ? restaurant.active_season
