@@ -110,10 +110,25 @@
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
-/* Prevent white body flash / scroll gaps behind navy landing */
+/* Prevent white body flash / scroll gaps behind navy landing.
+   The root (html) background is what the browser paints for not-yet-rasterized
+   tiles during fast scroll and for overscroll — it must match the page, not white. */
+html:has(.landing-page),
 body:has(.landing-page) {
   background-color: var(--hilaac-navy);
   color: var(--hilaac-white);
+}
+
+/* Admin shell — paint html/body with the admin surface from the first server render,
+   before AdminAppearanceProvider sets html[data-admin-theme] on the client. */
+html:has(.admin-shell),
+html:has(.admin-shell) body {
+  background-color: #f5f6fa;
+}
+
+html:has(.admin-shell[data-admin-theme="dark"]),
+html:has(.admin-shell[data-admin-theme="dark"]) body {
+  background-color: #14171f;
 }
 
 .landing-display {
