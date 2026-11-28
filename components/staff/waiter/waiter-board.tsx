@@ -390,7 +390,7 @@ export function WaiterBoard({
                       onClick={() => markDelivered(order.id)}
                     />
                   ) : (
-                    <p className="mt-4 text-xs text-[#94A3B8]">
+                    <p className="mt-4 text-xs text-muted-foreground">
                       {status === "free" ? "Available for guests" : "Waiting on kitchen…"}
                     </p>
                   )}

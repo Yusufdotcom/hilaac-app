@@ -222,7 +222,7 @@ export function AdminOrderDetailDialog({
                 <Button
                   type="button"
                   disabled={busy}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700"
+                  className="w-full bg-emerald-700 hover:bg-emerald-800"
                   onClick={() => runAction("confirm_payment")}
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm payment"}

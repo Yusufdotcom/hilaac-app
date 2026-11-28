@@ -165,7 +165,7 @@ export function PlatformRenewals() {
                         <Button
                           type="button"
                           size="sm"
-                          className="bg-emerald-600 text-white hover:bg-emerald-500"
+                          className="bg-emerald-700 text-white hover:bg-emerald-800"
                           disabled={confirmingId === row.id}
                           onClick={() => void confirmRenewal(row.id)}
                         >

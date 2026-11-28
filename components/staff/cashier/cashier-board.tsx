@@ -109,7 +109,7 @@ function PaymentAction({
         size="sm"
         disabled={busy}
         onClick={onConfirmPayment}
-        className="h-9 rounded-lg bg-emerald-600 px-4 font-semibold text-white hover:bg-emerald-700"
+        className="h-9 rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm Payment"}
       </Button>
