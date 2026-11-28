@@ -14,7 +14,8 @@ const ELIGIBLE_TIERS = new Set(["galeyr", "somali_airlines", "pro", "trial"]);
 
 /**
  * GET /api/jobs/ai-anomaly-scan
- * Every 6 hours — threshold anomaly rules → ai_alerts.
+ * Daily at 04:00 UTC (07:00 Mogadishu) — threshold anomaly rules → ai_alerts.
+ * Vercel Hobby allows daily crons only; rules use multi-day windows, so daily loses nothing.
  */
 export async function GET(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {
