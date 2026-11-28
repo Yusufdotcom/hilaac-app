@@ -18,7 +18,7 @@ export function PoweredByHilaac({ variant = "light", className }: PoweredByHilaa
           "inline-flex items-center gap-1.5 text-xs transition-opacity hover:opacity-80",
           variant === "dark"
             ? "text-white/50 hover:text-white/70"
-            : "text-[#94A3B8] hover:text-[#64748B]"
+            : "text-muted-foreground hover:text-foreground"
         )}
       >
         <Image
