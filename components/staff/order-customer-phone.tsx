@@ -30,7 +30,7 @@ export function OrderCustomerPhone({
 
   if (variant === "compact") {
     return (
-      <p className={cn("flex items-center gap-1 text-xs text-[#64748B]", className)}>
+      <p className={cn("flex items-center gap-1 text-xs text-muted-foreground", className)}>
         <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {formatted}
       </p>
@@ -38,7 +38,7 @@ export function OrderCustomerPhone({
   }
 
   return (
-    <p className={cn("flex items-center gap-1.5 text-sm text-[#64748B]", className)}>
+    <p className={cn("flex items-center gap-1.5 text-sm text-muted-foreground", className)}>
       <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{formatted}</span>
     </p>

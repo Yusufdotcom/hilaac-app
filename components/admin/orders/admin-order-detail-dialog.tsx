@@ -126,7 +126,7 @@ export function AdminOrderDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="admin-glass-panel max-w-lg border-border bg-card text-card-foreground sm:max-w-xl">
+      <DialogContent className="admin-surface max-w-lg border-border bg-card text-card-foreground shadow-xl sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="text-foreground">{formatOrderLabel(order, { prefix: true })}</DialogTitle>
           <DialogDescription className="text-muted-foreground">

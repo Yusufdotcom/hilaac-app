@@ -26,7 +26,7 @@
       },
       {
         "path": "/api/jobs/ai-anomaly-scan",
-        "schedule": "0 */6 * * *"
+        "schedule": "0 4 * * *"
       }
     ]
   }

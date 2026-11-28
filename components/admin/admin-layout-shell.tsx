@@ -61,6 +61,8 @@ function AdminShellChrome({
   const pathname = usePathname();
   const { theme } = useAdminAppearance();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Chatbot FAB would cover the pricing cards on Billing.
+  const chatbotHidden = pathname.includes("/billing");
 
   useEffect(() => {
     configureCurrencyDisplay({
@@ -147,7 +149,9 @@ function AdminShellChrome({
 
         <main className="admin-shell-main relative z-0 flex min-w-0 w-full flex-1 flex-col overflow-x-clip">
           <div className="mx-auto w-full min-w-0 max-w-7xl p-4 sm:p-6 lg:p-8">{children}</div>
-          <PoweredByHilaac className="pb-4 pt-2 sm:pb-6" />
+          {/* When the fixed chatbot FAB is shown (64px + 20–24px offset), reserve room
+              so the last content on every page can scroll clear of it. */}
+          <PoweredByHilaac className={cn("pt-2", chatbotHidden ? "pb-4 sm:pb-6" : "pb-24")} />
         </main>
       </div>
 
@@ -155,7 +159,7 @@ function AdminShellChrome({
         slug={currentSlug}
         restaurantName={restaurantName}
         canUse={canUseFeature(subscriptionTier, "ai_chatbot")}
-        hidden={pathname.includes("/billing")}
+        hidden={chatbotHidden}
       />
     </div>
   );
