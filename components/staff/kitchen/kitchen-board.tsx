@@ -142,7 +142,7 @@ function KitchenOrderCard({
         </Button>
         <Button
           type="button"
-          className="h-11 rounded-xl bg-emerald-600 font-semibold text-white hover:bg-emerald-700 disabled:opacity-70"
+          className="h-11 rounded-xl bg-emerald-700 font-semibold text-white hover:bg-emerald-800 disabled:opacity-70"
           disabled={isBusy || readyDone}
           onClick={() => handleStatusChange("ready")}
         >

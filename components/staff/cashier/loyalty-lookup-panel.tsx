@@ -132,7 +132,7 @@ export function LoyaltyLookupPanel({ slug }: { slug: string }) {
 
           <Button
             type="button"
-            className="mt-3 h-10 gap-2 bg-emerald-600 hover:bg-emerald-700"
+            className="mt-3 h-10 gap-2 bg-emerald-700 hover:bg-emerald-800"
             disabled={redeeming || result.available_rewards < 1}
             onClick={handleRedeem}
           >

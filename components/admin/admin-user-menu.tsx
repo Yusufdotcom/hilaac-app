@@ -143,7 +143,7 @@ export function AdminUserMenu({
           <DropdownMenuItem
             onClick={handleLogout}
             className={cn(
-              "cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
+              "cursor-pointer text-red-700 focus:bg-destructive/10 focus:text-red-700 dark:text-red-400 dark:focus:text-red-400"
             )}
           >
             <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
