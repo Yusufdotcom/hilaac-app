@@ -372,8 +372,11 @@ html:has(.admin-shell[data-admin-theme="dark"]) body {
   color: hsl(36 30% 94%);
 }
 
-/* ── Admin shell (Phase 1 redesign) ── */
-.admin-shell {
+/* ── Admin shell (Phase 1 redesign) ──
+   Also defined on html[data-admin-theme="light"] so portaled dialogs/menus
+   (rendered outside .admin-shell) resolve the same tokens, mirroring dark. */
+.admin-shell,
+html[data-admin-theme="light"] {
   --admin-bg: #f5f6fa;
   --admin-card: #ffffff;
   --admin-border: #eef0f5;
