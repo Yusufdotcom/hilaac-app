@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { OfflineSyncProvider } from "@/components/offline-sync-provider";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400", "500", "600"] });
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Toaster richColors position="top-center" />
           </LocaleProvider>
         </ThemeProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
