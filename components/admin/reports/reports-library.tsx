@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { canUseFeature, type TierFeature } from "@/lib/billing/tier-capabilities";
 import { downloadCsv, slugFilename } from "@/lib/reports/export-csv";
 import type { LibraryReportId, LibraryReportPayload } from "@/lib/reports/fetch-library-report";
-import { formatCurrency } from "@/lib/utils";
+import { libraryTableForPdf, libraryTableForSheet } from "@/lib/reports/export-money";
 
 type CardDef = {
   id: LibraryReportId | "suppliers";
@@ -78,14 +78,6 @@ const CARDS: CardDef[] = [
   },
 ];
 
-function moneyish(header: string, value: string | number) {
-  if (typeof value !== "number") return String(value);
-  if (/revenue|amount|spend|profit|loss|cogs|total|sales|avg/i.test(header)) {
-    return formatCurrency(value);
-  }
-  return String(value);
-}
-
 function exportLibraryPdf(restaurantName: string, payload: LibraryReportPayload) {
   const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
   doc.setFontSize(16);
@@ -100,9 +92,7 @@ function exportLibraryPdf(restaurantName: string, payload: LibraryReportPayload)
     autoTable(doc, {
       startY: y + 8,
       head: [table.headers],
-      body: table.rows.map((row) =>
-        row.map((cell, i) => moneyish(table.headers[i] ?? "", cell))
-      ),
+      body: libraryTableForPdf(table),
       headStyles: { fillColor: [15, 23, 42] },
       styles: { fontSize: 9 },
     });
@@ -116,20 +106,15 @@ function exportLibraryPdf(restaurantName: string, payload: LibraryReportPayload)
   doc.save(slugFilename(restaurantName, `${payload.id}.pdf`));
 }
 
+/** One CSV with a block per table: title row, header row, data rows, blank line. */
 function exportLibraryCsv(restaurantName: string, payload: LibraryReportPayload) {
-  const flatHeaders = ["Section", "Field", "Value", "Extra"];
-  const flatRows: (string | number)[][] = [];
-  for (const table of payload.tables) {
-    for (const row of table.rows) {
-      flatRows.push([
-        table.title,
-        String(row[0] ?? ""),
-        row[1] ?? "",
-        row.slice(2).join(" | "),
-      ]);
-    }
-  }
-  downloadCsv(slugFilename(restaurantName, `${payload.id}.csv`), flatHeaders, flatRows);
+  const lines: (string | number)[][] = [[restaurantName]];
+  payload.tables.forEach((table, i) => {
+    const sheet = libraryTableForSheet(table);
+    if (i > 0) lines.push([]);
+    lines.push([table.title], sheet.headers, ...sheet.rows);
+  });
+  downloadCsv(slugFilename(restaurantName, `${payload.id}.csv`), [payload.title], lines);
 }
 
 export function ReportsLibrary({

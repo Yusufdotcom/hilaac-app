@@ -68,7 +68,7 @@ export function StaffPerformanceSection({
           Staff Performance is on Galeyr 1.0
         </p>
         <p className="mt-1 text-sm text-[var(--admin-muted,#64748B)]">
-          Upgrade to see attributed sales, attendance, and weekly schedules.
+          Upgrade to see attributed sales, scheduled hours, and weekly schedules.
         </p>
       </div>
     );
@@ -122,7 +122,7 @@ export function StaffPerformanceSection({
           Performance
         </h3>
         <p className="mt-0.5 text-sm text-[var(--admin-muted,#64748B)]">
-          Last 30 days — sales/orders fill in when delivery attribution matches a staff name.
+          Sales and orders: last 30 days, filled in when delivery attribution matches a staff name. Hours and days come from the weekly schedule below, not from clock-ins.
         </p>
       </div>
 
@@ -134,9 +134,9 @@ export function StaffPerformanceSection({
               <th className="px-4 py-3 font-medium">Role</th>
               <th className="px-4 py-3 font-medium">Sales attributed</th>
               <th className="px-4 py-3 font-medium">Orders</th>
-              <th className="px-4 py-3 font-medium">Hours worked</th>
-              <th className="px-4 py-3 font-medium">Attendance</th>
-              <th className="px-4 py-3 font-medium">Overtime</th>
+              <th className="px-4 py-3 font-medium">Scheduled hours / wk</th>
+              <th className="px-4 py-3 font-medium">Scheduled days</th>
+              <th className="px-4 py-3 font-medium">Scheduled over 40h</th>
             </tr>
           </thead>
           <tbody>
@@ -162,27 +162,27 @@ export function StaffPerformanceSection({
                   <td className="px-4 py-3 tabular-nums">
                     {row.ordersAttributed == null ? "—" : row.ordersAttributed}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">{row.hoursWorked}h</td>
+                  <td className="px-4 py-3 tabular-nums">{row.scheduledHoursPerWeek}h</td>
                   <td className="px-4 py-3">
                     <div className="flex min-w-[120px] items-center gap-2">
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--admin-subtle,#F1F5F9)]">
                         <div
                           className="h-full rounded-full bg-emerald-500"
-                          style={{ width: `${Math.min(100, row.attendancePct)}%` }}
+                          style={{ width: `${(row.scheduledDaysPerWeek / 7) * 100}%` }}
                         />
                       </div>
                       <span className="w-10 text-xs tabular-nums text-[var(--admin-muted)]">
-                        {Math.round(row.attendancePct)}%
+                        {row.scheduledDaysPerWeek}/7
                       </span>
                     </div>
                   </td>
                   <td
                     className={cn(
                       "px-4 py-3 tabular-nums",
-                      row.overtimeHours > 0 ? "font-semibold text-amber-700" : "text-[var(--admin-muted)]"
+                      row.scheduledOvertimeHours > 0 ? "font-semibold text-amber-700" : "text-[var(--admin-muted)]"
                     )}
                   >
-                    {row.overtimeHours > 0 ? `${row.overtimeHours}h` : "—"}
+                    {row.scheduledOvertimeHours > 0 ? `${row.scheduledOvertimeHours}h` : "—"}
                   </td>
                 </tr>
               ))

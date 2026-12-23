@@ -42,6 +42,16 @@ export function formatCurrency(amount: number) {
   }).format(n);
 }
 
+/**
+ * Convert a stored USD amount to the display currency as a plain number
+ * (for spreadsheets/CSV). SOS is rounded to whole shillings, USD to cents.
+ */
+export function toDisplayAmount(amount: number): number {
+  const n = Number(amount) || 0;
+  if (currencyDisplay.code === "SOS") return Math.round(n * currencyDisplay.rate);
+  return Math.round(n * 100) / 100;
+}
+
 /** Human-readable order label, e.g. "Order #102" or fallback to short id for legacy rows. */
 export function formatOrderLabel(
   order: { id: string; order_number?: number | null },
