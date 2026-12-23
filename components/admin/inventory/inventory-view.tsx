@@ -1,14 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Clock,
+  Copy,
+  MessageCircle,
   Package,
   PackageX,
   Plus,
   Sparkles,
+  Trash2,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -48,6 +52,17 @@ const STATUS_PILL: Record<
   },
 };
 
+type OrderListItem = { id: string; name: string; qty: number; unit: string };
+
+function orderListKey(restaurantId: string) {
+  return `hilaac-inventory-order-list:${restaurantId}`;
+}
+
+function orderListText(items: OrderListItem[]): string {
+  const lines = items.map((i) => `- ${i.name}: ${i.qty} ${i.unit}`);
+  return [`Order list (${new Date().toLocaleDateString()})`, ...lines].join("\n");
+}
+
 export function InventoryView({
   restaurantId,
   data,
@@ -77,6 +92,30 @@ export function InventoryView({
     amount: "",
     note: "",
   });
+
+  // Order list lives in this browser (per restaurant) until there is a supplier model.
+  const [orderList, setOrderList] = useState<OrderListItem[]>([]);
+  const [orderListLoaded, setOrderListLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(orderListKey(restaurantId));
+      const parsed = raw ? (JSON.parse(raw) as OrderListItem[]) : [];
+      if (Array.isArray(parsed)) setOrderList(parsed);
+    } catch {
+      // ignore corrupt storage
+    }
+    setOrderListLoaded(true);
+  }, [restaurantId]);
+
+  useEffect(() => {
+    if (!orderListLoaded) return;
+    try {
+      window.localStorage.setItem(orderListKey(restaurantId), JSON.stringify(orderList));
+    } catch {
+      // storage full or blocked; list still works for this visit
+    }
+  }, [orderList, orderListLoaded, restaurantId]);
 
   const productNames = useMemo(
     () => (data?.rows ?? []).map((r) => r.name),
@@ -174,12 +213,43 @@ export function InventoryView({
     router.refresh();
   }
 
-  function focusReorder(name: string) {
-    setTab("reorder");
-    toast.message(`Focused ${name}`, {
-      description: "See recommended order quantity below.",
+  function addToOrderList(row: InventoryRow) {
+    const qty = Number(row.recommendedOrder) || 0;
+    if (qty <= 0) {
+      toast.error(`No recommended quantity for ${row.name} — set daily usage first.`);
+      return;
+    }
+    setOrderList((prev) => {
+      const rest = prev.filter((i) => i.id !== row.id);
+      return [...rest, { id: row.id, name: row.name, qty, unit: row.unit }];
     });
+    toast.success(`${row.name} added to your order list`);
   }
+
+  function removeFromOrderList(id: string) {
+    setOrderList((prev) => prev.filter((i) => i.id !== id));
+  }
+
+  async function copyOrderList() {
+    try {
+      await navigator.clipboard.writeText(orderListText(orderList));
+      toast.success("Order list copied");
+    } catch {
+      toast.error("Could not copy — select the list and copy it manually.");
+    }
+  }
+
+  function shareOrderListWhatsApp() {
+    const url = `https://wa.me/?text=${encodeURIComponent(orderListText(orderList))}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function focusReorder(row: InventoryRow) {
+    addToOrderList(row);
+    setTab("reorder");
+  }
+
+  const orderIds = new Set(orderList.map((i) => i.id));
 
   const { kpis } = data;
 
@@ -287,7 +357,7 @@ export function InventoryView({
                               type="button"
                               size="sm"
                               variant="outline"
-                              onClick={() => focusReorder(row.name)}
+                              onClick={() => focusReorder(row)}
                             >
                               Order Now
                             </Button>
@@ -302,7 +372,55 @@ export function InventoryView({
           )}
         </TabsContent>
 
-        <TabsContent value="reorder" className="mt-0">
+        <TabsContent value="reorder" className="mt-0 space-y-4">
+          {orderList.length > 0 ? (
+            <section className="rounded-2xl border border-[var(--admin-border,#E2E8F0)] bg-[var(--admin-card,#fff)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold text-[var(--admin-text,#0F172A)]">
+                    Your order list ({orderList.length})
+                  </h3>
+                  <p className="text-xs text-[var(--admin-muted,#64748B)]">
+                    Saved on this device. Send it to your supplier, then clear it.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" variant="outline" onClick={copyOrderList}>
+                    <Copy className="mr-1.5 h-3.5 w-3.5" />
+                    Copy
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" onClick={shareOrderListWhatsApp}>
+                    <MessageCircle className="mr-1.5 h-3.5 w-3.5" />
+                    WhatsApp
+                  </Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setOrderList([])}>
+                    <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                    Clear
+                  </Button>
+                </div>
+              </div>
+              <ul className="mt-3 divide-y divide-[var(--admin-border,#E2E8F0)] text-sm">
+                {orderList.map((item) => (
+                  <li key={item.id} className="flex items-center justify-between gap-2 py-2">
+                    <span className="text-[var(--admin-text,#0F172A)]">{item.name}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="font-semibold tabular-nums">
+                        {item.qty} {item.unit}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.name}`}
+                        className="rounded p-1 text-[var(--admin-muted,#64748B)] hover:bg-[var(--admin-subtle,#F1F5F9)]"
+                        onClick={() => removeFromOrderList(item.id)}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {data.actionRows.length === 0 ? (
             <Empty hint="Nothing needs reorder right now — all stock looks healthy." />
           ) : (
@@ -356,15 +474,24 @@ export function InventoryView({
                         </p>
                       </div>
                     </div>
-                    <BrandButton
-                      type="button"
-                      className="mt-4 w-full"
-                      onClick={() =>
-                        toast.success(`Added ${row.recommendedOrder} ${row.unit} of ${row.name} to order list`)
-                      }
-                    >
-                      Add to Order
-                    </BrandButton>
+                    {orderIds.has(row.id) ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="mt-4 w-full"
+                        onClick={() => removeFromOrderList(row.id)}
+                      >
+                        On order list — remove
+                      </Button>
+                    ) : (
+                      <BrandButton
+                        type="button"
+                        className="mt-4 w-full"
+                        onClick={() => addToOrderList(row)}
+                      >
+                        Add to Order
+                      </BrandButton>
+                    )}
                   </article>
                 );
               })}

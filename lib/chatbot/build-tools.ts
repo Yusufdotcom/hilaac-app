@@ -299,7 +299,7 @@ export function buildChatbotTools(supabase: SupabaseClient, restaurantId: string
 
     getStaffPerformance: tool({
       description:
-        "Get staff / waiter performance for the last 30 days (deliveries and revenue by delivered_by name).",
+        "Get staff / waiter performance: deliveries and revenue for the last 30 days (by delivered_by name), plus hours and days from the weekly shift SCHEDULE. Hilaac does not track clock-ins, so never describe scheduled hours as hours worked or attendance.",
       inputSchema: z.object({}),
       execute: async () => {
         const { data: staff, error } = await supabase
@@ -320,8 +320,8 @@ export function buildChatbotTools(supabase: SupabaseClient, restaurantId: string
             role: r.role,
             salesAttributed: r.salesAttributed,
             ordersAttributed: r.ordersAttributed,
-            hoursWorked: r.hoursWorked,
-            attendancePct: r.attendancePct,
+            scheduledHoursPerWeek: r.scheduledHoursPerWeek,
+            scheduledDaysPerWeek: r.scheduledDaysPerWeek,
           }));
         const rawWaiters = perf.waiterPerf.slice(0, 15).map((w) => ({
           name: w.waiter_name,
@@ -337,14 +337,18 @@ export function buildChatbotTools(supabase: SupabaseClient, restaurantId: string
                   role: "waiter",
                   salesAttributed: w.revenue,
                   ordersAttributed: w.deliveries,
-                  hoursWorked: 0,
-                  attendancePct: null,
+                  scheduledHoursPerWeek: null,
+                  scheduledDaysPerWeek: null,
                 })),
           rawWaiterDeliveries: rawWaiters,
-          note:
+          note: [
+            "Hours/days are from the planned weekly schedule, not clock-ins; attendance is not tracked.",
             rawWaiters.length === 0
               ? "No deliveries attributed yet — waiters must mark Delivered with a waiter name selected."
-              : undefined,
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" "),
           source: "get_waiter_performance + staff_shifts",
         };
       },

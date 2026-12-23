@@ -20,7 +20,8 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 import type { ExportOrderRow, ReportData } from "@/lib/reports/types";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, toDisplayAmount } from "@/lib/utils";
+import { exportCurrencyCode, moneyHeader } from "@/lib/reports/export-money";
 import { formatDateRangeLabel } from "@/lib/reports/timeframes";
 
 const NAVY: [number, number, number] = [15, 23, 42];
@@ -165,7 +166,7 @@ export async function exportReportsExcel(options: {
       data.revenue.map((r) => ({
         Period: r.period_label,
         Orders: r.order_count,
-        Revenue: Number(r.revenue),
+        [moneyHeader("Revenue")]: toDisplayAmount(Number(r.revenue)),
       }))
     ),
     "Revenue Breakdown"
@@ -178,7 +179,7 @@ export async function exportReportsExcel(options: {
         Rank: idx + 1,
         Item: i.item_name,
         "Qty Sold": Number(i.quantity_sold) || 0,
-        Revenue: Number(i.revenue),
+        [moneyHeader("Revenue")]: toDisplayAmount(Number(i.revenue)),
       }))
     ),
     "Top Items"
@@ -189,7 +190,7 @@ export async function exportReportsExcel(options: {
     "Order ID": o.id,
     Date: new Date(o.created_at).toLocaleString(),
     Table: o.table_number ?? "—",
-    Total: o.total,
+    [moneyHeader("Total")]: toDisplayAmount(Number(o.total)),
     "Payment Method": o.payment_method?.toUpperCase() ?? "Cash",
     Status: o.status,
     "Delivered By": o.delivered_by ?? "—",
@@ -211,18 +212,18 @@ export async function exportReportsCsv(options: {
   const { downloadCsv, slugFilename } = await import("@/lib/reports/export-csv");
 
   const orders = await fetchOrders(slug, data.meta.startDate, data.meta.endDate);
+  const money = (n: unknown) => toDisplayAmount(Number(n));
   const rows: (string | number)[][] = [
-    ["Section", "Field", "Value"],
     ["KPI", "Orders", data.kpi.total_orders],
-    ["KPI", "Revenue", data.kpi.total_revenue],
-    ["KPI", "AOV", data.kpi.avg_order_value],
+    ["KPI", moneyHeader("Revenue"), money(data.kpi.total_revenue)],
+    ["KPI", moneyHeader("AOV"), money(data.kpi.avg_order_value)],
     ["KPI", "Top item", data.kpi.top_item_name ?? ""],
-    ...data.revenue.map((r) => ["Revenue", r.period_label, r.revenue]),
-    ...data.topItems.map((i) => ["Top items", i.item_name, i.quantity_sold]),
+    ...data.revenue.map((r) => [moneyHeader("Revenue"), r.period_label, money(r.revenue)]),
+    ...data.topItems.map((i) => ["Top items (qty)", i.item_name, i.quantity_sold]),
     ...orders.map((o) => [
       "Orders",
       o.id,
-      `${o.total}|${o.status}|${o.payment_method ?? ""}|${o.created_at}`,
+      `${money(o.total)} ${exportCurrencyCode()}|${o.status}|${o.payment_method ?? ""}|${o.created_at}`,
     ]),
   ];
 
