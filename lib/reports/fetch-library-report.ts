@@ -27,6 +27,10 @@ export type LibraryTable = {
   title: string;
   headers: string[];
   rows: (string | number)[][];
+  /** Column indexes holding stored-USD amounts (converted on export). */
+  moneyColumns?: number[];
+  /** Row indexes whose Value cell is a stored-USD amount (Metric/Value tables). */
+  moneyRows?: number[];
 };
 
 export type LibraryReportPayload = {
@@ -69,16 +73,19 @@ export async function fetchLibraryReport(
             ["Items sold", data.kpi.items_sold],
             ["Top item", data.kpi.top_item_name ?? "—"],
           ],
+          moneyRows: [1, 2],
         },
         {
           title: "Top items",
           headers: ["Item", "Qty", "Revenue"],
           rows: data.topItems.map((i) => [i.item_name, i.quantity_sold, i.revenue]),
+          moneyColumns: [2],
         },
         {
           title: "Payment split",
           headers: ["Method", "Orders", "Revenue"],
           rows: data.paymentSplit.map((p) => [p.payment_method, p.order_count, p.revenue]),
+          moneyColumns: [2],
         },
       ],
     };
@@ -104,6 +111,7 @@ export async function fetchLibraryReport(
             ["Month expenses", data.monthExpenseTotal],
             ["Prev month expenses", data.prevMonthExpenseTotal],
           ],
+          moneyRows: [0, 1, 2, 3, 4, 7, 8],
         },
         {
           title: "Expense lines (this month)",
@@ -114,6 +122,7 @@ export async function fetchLibraryReport(
             e.amount,
             e.note ?? "",
           ]),
+          moneyColumns: [2],
         },
       ],
     };
@@ -132,15 +141,16 @@ export async function fetchLibraryReport(
       tables: [
         {
           title: "Staff performance (30 days)",
-          headers: ["Name", "Role", "Sales", "Orders", "Hours", "Attendance %"],
+          headers: ["Name", "Role", "Sales", "Orders", "Scheduled hours/wk", "Scheduled days/wk"],
           rows: perf.rows.map((r) => [
             r.name,
             r.role,
             r.salesAttributed ?? "—",
             r.ordersAttributed ?? "—",
-            r.hoursWorked,
-            r.attendancePct,
+            r.scheduledHoursPerWeek,
+            r.scheduledDaysPerWeek,
           ]),
+          moneyColumns: [2],
         },
       ],
     };
@@ -170,11 +180,13 @@ export async function fetchLibraryReport(
             ["Neutral (3)", data.feedback.neutral],
             ["Negative (1–2)", data.feedback.negative],
           ],
+          moneyRows: [3],
         },
         {
           title: "Top products",
           headers: ["Product", "Qty", "Revenue"],
           rows: data.topProducts.map((p) => [p.name, p.quantity, p.revenue]),
+          moneyColumns: [2],
         },
       ],
     };
@@ -188,7 +200,7 @@ export async function fetchLibraryReport(
       tables: [
         {
           title: "Waste this month",
-          headers: ["Date", "Item", "Amount", "Loss USD", "Note"],
+          headers: ["Date", "Item", "Quantity", "Loss", "Note"],
           rows:
             data.wasteThisMonth.length > 0
               ? data.wasteThisMonth.map((w) => [
@@ -199,6 +211,7 @@ export async function fetchLibraryReport(
                   w.note ?? "",
                 ])
               : [["—", "No waste logged", "—", data.monthlyWasteTotal, ""]],
+          moneyColumns: [3],
         },
       ],
     };
@@ -228,6 +241,7 @@ export async function fetchLibraryReport(
             i.marginPct,
             i.estProfit,
           ]),
+          moneyColumns: [4],
         },
         {
           title: "Summary",
