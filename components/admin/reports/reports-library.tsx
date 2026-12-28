@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileSpreadsheet, FileText, Loader2, Lock, Star } from "lucide-react";
+import { FileSpreadsheet, FileText, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -12,7 +12,7 @@ import type { LibraryReportId, LibraryReportPayload } from "@/lib/reports/fetch-
 import { libraryTableForPdf, libraryTableForSheet } from "@/lib/reports/export-money";
 
 type CardDef = {
-  id: LibraryReportId | "suppliers";
+  id: LibraryReportId;
   title: string;
   blurb: string;
   gate?: TierFeature;
@@ -61,8 +61,8 @@ const CARDS: CardDef[] = [
   {
     id: "suppliers",
     title: "Suppliers",
-    blurb: "Not available yet — no supplier records.",
-    hidden: true,
+    blurb: "Reorder needs, lead times, and est. cost from inventory.",
+    gate: "inventory",
   },
   {
     id: "locations",
@@ -228,10 +228,6 @@ export function ReportsLibrary({
           );
         })}
       </div>
-      <p className="flex items-center gap-1.5 text-xs text-[var(--admin-muted,#64748B)]">
-        <Star className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-        Suppliers report is hidden until supplier records exist.
-      </p>
     </div>
   );
 }

@@ -6,9 +6,10 @@ export const dynamic = 'force-dynamic';
 /**
  * GET /api/jobs/trial-expiration
  * Runs nightly via Vercel Cron. Any restaurant still on the 'trial' tier
- * whose subscription_end_date has passed is downgraded to 'starter' and
- * forced onto USSD-only payments (API access + AI tools are Pro-only), and
- * flagged 'expired' until they confirm a payment on /billing.
+ * whose subscription_end_date has passed is moved to 'goronyo' (the entry
+ * paid tier — same capabilities legacy 'starter' had), forced onto USSD-only
+ * payments, and flagged 'expired' until they confirm a payment on /billing.
+ * Writes only new tier values so legacy starter/pro can be retired (Step 1.8).
  */
 export async function GET(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
 
   const { error: updateError } = await supabase
     .from("restaurants")
-    .update({ subscription_tier: "starter", payment_mode: "ussd", subscription_status: "expired" })
+    .update({ subscription_tier: "goronyo", payment_mode: "ussd", subscription_status: "expired" })
     .in("id", ids);
 
   if (updateError) {

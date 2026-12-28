@@ -35,11 +35,12 @@ else fail("parse switch_galeyr");
 if (parseRenewalIntent("renew") === "renew") pass("parse renew");
 else fail("parse renew");
 
-// Legacy intents still work
-if (resolveRenewalTier("starter", "upgrade_pro") === "pro") pass("legacy starter upgrade → pro");
-else fail("legacy starter upgrade → pro");
-if (resolveRenewalTier("pro", "switch_starter") === "starter") pass("legacy pro switch → starter");
-else fail("legacy pro switch → starter");
+// Legacy intents are retired (Step 1.8 prep): they parse as a plain renew and never
+// switch anyone onto starter/pro.
+if (parseRenewalIntent("upgrade_pro") === "renew") pass("legacy upgrade_pro → renew");
+else fail("legacy upgrade_pro → renew");
+if (parseRenewalIntent("switch_starter") === "renew") pass("legacy switch_starter → renew");
+else fail("legacy switch_starter → renew");
 
 // New model
 if (resolveRenewalTier("pro", "renew") === "pro") pass("pro renew stays pro until Step 1.7");

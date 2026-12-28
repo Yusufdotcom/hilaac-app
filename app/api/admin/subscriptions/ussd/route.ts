@@ -13,7 +13,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 
 /**
  * GET /api/admin/subscriptions/ussd?intent=renew|switch_goronyo|switch_gorgor|switch_galeyr|switch_somali_airlines
- * (Legacy intents upgrade_pro|switch_starter still accepted during migration.)
+ * Legacy intents (upgrade_pro, switch_starter) are no longer accepted; they fall back to renew.
  * Returns Hilaac platform USSD dial strings for the owner's restaurant plan.
  * Does not expose restaurant customer merchant codes.
  */

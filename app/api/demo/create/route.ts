@@ -120,7 +120,8 @@ export async function POST(req: NextRequest) {
         slug,
         owner_id: null,
         is_demo: true,
-        subscription_tier: "pro",
+        // Full feature set (legacy "pro" mapped to Somali Airlines capabilities).
+        subscription_tier: "somali_airlines",
         subscription_status: "active",
         demo_expires_at: demoExpiresAt,
       })
