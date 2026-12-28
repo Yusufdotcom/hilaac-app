@@ -17,6 +17,7 @@ export const LIBRARY_REPORT_IDS = [
   "customers",
   "expenses",
   "waste",
+  "suppliers",
   "locations",
   "menu",
 ] as const;
@@ -212,6 +213,84 @@ export async function fetchLibraryReport(
                 ])
               : [["—", "No waste logged", "—", data.monthlyWasteTotal, ""]],
           moneyColumns: [3],
+        },
+      ],
+    };
+  }
+
+  if (reportId === "suppliers") {
+    // No supplier records exist yet: this report is built only from what inventory
+    // already stores per item (delivery lead time, cost, recommended reorder).
+    const data = await fetchInventoryPageData(supabase, restaurantId);
+    const byLead = [...data.rows].sort(
+      (a, b) =>
+        (Number(b.supplier_delivery_days) || 0) - (Number(a.supplier_delivery_days) || 0) ||
+        a.name.localeCompare(b.name)
+    );
+    // null when the item has no cost price — never show a made-up $0.
+    const reorderCost = (r: (typeof data.rows)[number]): number | null =>
+      r.cost_per_unit == null
+        ? null
+        : Math.round(r.recommendedOrder * Number(r.cost_per_unit) * 100) / 100;
+    const needs = data.actionRows;
+    const costed = needs.map(reorderCost).filter((c): c is number => c != null);
+    const uncosted = needs.length - costed.length;
+    const leadTimes = data.rows
+      .map((r) => Number(r.supplier_delivery_days))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const statusLabel = { good: "Good", reorder: "Reorder", out: "Out of stock" } as const;
+    return {
+      id: reportId,
+      title: "Suppliers",
+      tables: [
+        {
+          title: "Summary",
+          headers: ["Metric", "Value"],
+          rows: [
+            ["Items tracked", data.rows.length],
+            ["Items to reorder now", needs.length],
+            [
+              uncosted > 0
+                ? `Est. reorder cost (${uncosted} item${uncosted === 1 ? "" : "s"} without a cost price excluded)`
+                : "Est. reorder cost",
+              costed.length ? costed.reduce((s, c) => s + c, 0) : "—",
+            ],
+            [
+              "Avg delivery lead time (days)",
+              leadTimes.length
+                ? Math.round((leadTimes.reduce((s, n) => s + n, 0) / leadTimes.length) * 10) / 10
+                : "—",
+            ],
+            ["Longest lead time (days)", leadTimes.length ? Math.max(...leadTimes) : "—"],
+          ],
+          moneyRows: [2],
+        },
+        {
+          title: "Reorder now",
+          headers: ["Item", "Status", "Stock", "Lead time (days)", "Recommended order", "Est. cost"],
+          rows:
+            needs.length > 0
+              ? needs.map((r) => [
+                  r.name,
+                  statusLabel[r.status],
+                  `${r.current_stock} ${r.unit}`,
+                  r.supplier_delivery_days ?? "—",
+                  `${r.recommendedOrder} ${r.unit}`,
+                  reorderCost(r) ?? "—",
+                ])
+              : [["Nothing needs reorder right now", "—", "—", "—", "—", "—"]],
+          moneyColumns: [5],
+        },
+        {
+          title: "Lead times by item",
+          headers: ["Item", "Lead time (days)", "Cost per unit", "Days of stock left"],
+          rows: byLead.map((r) => [
+            r.name,
+            r.supplier_delivery_days ?? "—",
+            r.cost_per_unit == null ? "—" : Number(r.cost_per_unit),
+            r.daysRemaining == null ? "—" : Math.round(r.daysRemaining * 10) / 10,
+          ]),
+          moneyColumns: [2],
         },
       ],
     };

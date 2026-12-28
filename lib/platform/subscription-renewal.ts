@@ -7,8 +7,6 @@ export type BillableTier = "starter" | "pro" | NewBillableTier;
 
 export type RenewalIntent =
   | "renew"
-  | "upgrade_pro"
-  | "switch_starter"
   | "switch_goronyo"
   | "switch_gorgor"
   | "switch_galeyr"
@@ -30,8 +28,6 @@ export function isBillableTier(tier: string | null | undefined): tier is Billabl
 }
 
 export function parseRenewalIntent(raw: unknown): RenewalIntent {
-  if (raw === "upgrade_pro") return "upgrade_pro";
-  if (raw === "switch_starter") return "switch_starter";
   if (raw === "switch_goronyo") return "switch_goronyo";
   if (raw === "switch_gorgor") return "switch_gorgor";
   if (raw === "switch_galeyr") return "switch_galeyr";
@@ -76,8 +72,6 @@ export function resolveRenewalTier(
   if (intent === "switch_gorgor") return "gorgor";
   if (intent === "switch_galeyr") return "galeyr";
   if (intent === "switch_somali_airlines") return "somali_airlines";
-  if (intent === "upgrade_pro") return "pro";
-  if (intent === "switch_starter") return "starter";
 
   // renew — keep exact current paid tier; trial → goronyo
   if (isBillableTier(currentTier)) return currentTier;

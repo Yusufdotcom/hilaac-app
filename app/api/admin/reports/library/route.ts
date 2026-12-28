@@ -17,6 +17,7 @@ const REPORT_GATES: Partial<Record<LibraryReportId, TierFeature>> = {
   employees: "staff_performance",
   customers: "customer_intelligence",
   waste: "inventory",
+  suppliers: "inventory",
   menu: "menu_profitability",
   weekly_sales: "advanced_reports",
   locations: "multi_branch_comparison",
